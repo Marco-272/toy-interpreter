@@ -49,7 +49,6 @@ public class TextMenu {
             controller.allStep();
             System.out.println("\nProgram executed successfully!");
         } catch (MyException e) {
-            // Erorile sunt prinse in view, deci meniul nu va crăpa
             System.out.println("\n[EXECUTION ERROR] " + e.getMessage());
         }
     }
