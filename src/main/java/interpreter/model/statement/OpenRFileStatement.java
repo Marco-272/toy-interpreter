@@ -1,0 +1,34 @@
+package interpreter.model.statement;
+
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
+import interpreter.model.PrgState;
+import interpreter.model.exp.IExp;
+import interpreter.model.value.StringValue;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public record OpenRFileStatement(IExp exp) implements IStatement{
+    @Override
+    public PrgState execute(PrgState state) throws MyException {
+        if(!((exp.eval(state.getSymTable())) instanceof StringValue fileName)) throw new StatementException("openRFile: " + exp + " is not a string");
+        var fileTable = state.getFileTable();
+        if(fileTable.isDefined(fileName))
+            throw new StatementException("openRFile: " + exp + " is already open");
+        try{
+            var reader = new BufferedReader(new FileReader(fileName.val()));
+            fileTable.put(fileName,reader);
+        }
+        catch (IOException e){
+            throw new StatementException("openRFile: cannot open" + fileName + ": " + e.getMessage());
+        }
+        return state;
+    }
+
+    @Override
+    public String toString() {
+        return "openRFile(" + exp +")";
+    }
+}
