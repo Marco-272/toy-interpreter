@@ -15,7 +15,7 @@ class StringValueTest {
 
     @Test
     void stringVariableGetsDefaultEmptyString() throws MyException{
-        PrgState state = new PrgState(new MyStack<>(),new MyDictionary<>(), new MyList<>(),new NopStatement());
+        PrgState state = PrgState.of(new NopStatement());
         new VarDeclStatement("v",new StringType()).execute(state);
 
         assertEquals(new StringValue(""),state.getSymTable().lookup("v"));

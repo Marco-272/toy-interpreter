@@ -34,4 +34,14 @@ class MyDictionaryTest {
         assertEquals("Key m is not defined.",exception.getMessage());
     }
 
+    @Test
+    void removeRemovesKeyAndThrowsOnMissingKey() throws ADTException {
+        IDictionary<String, Integer> dict = new MyDictionary<>();
+        dict.put("a", 10);
+        assertEquals(1, dict.toMap().size());
+
+        dict.remove("a");
+        assertFalse(dict.isDefined("a"));
+        assertThrows(ADTException.class, () -> dict.remove("a"));
+    }
 }
