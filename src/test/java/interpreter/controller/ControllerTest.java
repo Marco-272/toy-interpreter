@@ -3,22 +3,27 @@ package interpreter.controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.adt.MyDictionary;
-import interpreter.model.adt.MyList;
-import interpreter.model.adt.MyStack;
 import interpreter.model.statement.IStatement;
 import interpreter.model.statement.NopStatement;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ControllerTest {
-    private static PrgState runProgram(IStatement program) throws MyException {
+    @TempDir
+    Path dir;
+
+    private PrgState runProgram(IStatement program) throws MyException {
         PrgState state = PrgState.of(program);
-        new Controller(new Repository(state), false).allStep();
+        var repo = new Repository(state,dir.resolve("log.txt").toString());
+        new Controller(repo, false).allStep();
         return state;
     }
 
@@ -43,7 +48,19 @@ class ControllerTest {
             emptyState.getExeStack().pop();
         } catch (Exception ignored) {}
 
-        Controller ctrl = new Controller(new Repository(emptyState), false);
+        var repo = new Repository(emptyState,dir.resolve("log.txt").toString());
+        Controller ctrl = new Controller(repo, false);
         assertThrows(StatementException.class, () -> ctrl.oneStep(emptyState));
+    }
+
+    @Test
+    void logFileContainsTheFourSectionsInOrder() throws Exception {
+        runProgram(Examples.EX1);
+        String log = Files.readString(dir.resolve("log.txt"));
+        int a = log.indexOf("ExeStack:");
+        int b = log.indexOf("SymTable:");
+        int c = log.indexOf("Out:");
+        int d = log.indexOf("FileTable:");
+        assertTrue(0 <= a && a < b && b < c && c < d);
     }
 }
