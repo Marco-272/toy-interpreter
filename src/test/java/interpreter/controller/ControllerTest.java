@@ -49,6 +49,36 @@ class ControllerTest {
     }
 
     @Test
+    void fileExampleReadsBothNumbersAndClosesTheFile() throws Exception {
+        Path in = dir.resolve("test.in");
+        Files.writeString(in, "15\n50\n");
+
+        PrgState s = runProgram(Examples.fileExample(in.toString()));
+
+        assertEquals(new IntValue(15), s.getOut().get(0));
+        assertEquals(new IntValue(50), s.getOut().get(1));
+        assertTrue(s.getFileTable().toMap().isEmpty());
+    }
+
+    @Test
+    void fileExampleWithEmptyFilePrintsZeros() throws Exception {
+        Path in = dir.resolve("empty.in");
+        Files.writeString(in, "");
+
+        PrgState s = runProgram(Examples.fileExample(in.toString()));
+
+        assertEquals(new IntValue(0), s.getOut().get(0));
+        assertEquals(new IntValue(0), s.getOut().get(1));
+        assertTrue(s.getFileTable().toMap().isEmpty());
+    }
+
+    @Test
+    void example5PrintsFive() throws MyException {
+        PrgState s = runProgram(Examples.EX5);
+        assertEquals(new IntValue(5), s.getOut().get(0));
+    }
+
+    @Test
     void oneStepOnEmptyStackThrows() {
         PrgState emptyState = PrgState.of(new NopStatement());
         try {
