@@ -51,6 +51,38 @@ public class Examples {
                     )
             )
     );
+
+    public static IStatement fileExample(String fileName) {
+        return new CompStatement(new VarDeclStatement("varf", new StringType()),
+                new CompStatement(new AssignmentStatement("varf", new ValueExp(new StringValue(fileName))),
+                        new CompStatement(new OpenRFileStatement(new VarExp("varf")),
+                                new CompStatement(new VarDeclStatement("varc", new IntType()),
+                                        new CompStatement(new ReadFileStatement(new VarExp("varf"), "varc"),
+                                                new CompStatement(new PrintStatement(new VarExp("varc")),
+                                                        new CompStatement(new ReadFileStatement(new VarExp("varf"), "varc"),
+                                                                new CompStatement(new PrintStatement(new VarExp("varc")),
+                                                                        new CloseRFileStatement(new VarExp("varf"))))))))));
+    }
+
+    public static final IStatement EX4 = fileExample("test.in");
+
+    public static final IStatement EX5 = new CompStatement(
+            new VarDeclStatement("a", new IntType()),
+            new CompStatement(
+                    new VarDeclStatement("b", new IntType()),
+                    new CompStatement(
+                            new AssignmentStatement("a", new ValueExp(new IntValue(5))),
+                            new CompStatement(
+                                    new AssignmentStatement("b", new ValueExp(new IntValue(7))),
+                                    new IfStatement(
+                                            new RelationalExp(RelOp.LT, new VarExp("a"), new VarExp("b")),
+                                            new PrintStatement(new VarExp("a")),
+                                            new PrintStatement(new VarExp("b"))
+                                    )
+                            )
+                    )
+            )
+    );
 }
 
 

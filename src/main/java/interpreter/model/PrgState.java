@@ -49,10 +49,7 @@ public class PrgState {
 
     @Override
     public String toString() {
-        return "ExeStack:\n" + exeStack.toString() + "\n" +
-                "SymTable:\n" + symTable.toString() + "\n" +
-                "Out:\n" + out.toString() + "\n"+
-                "FileTable:\n" + fileTable.toString() + "\n";
+        return toLogString();
     }
 
     public String toLogString(){

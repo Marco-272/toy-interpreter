@@ -6,6 +6,7 @@ build/
 .kotlin
 
 log*.txt
+*.out
 
 ### IntelliJ IDEA ###
 .idea/

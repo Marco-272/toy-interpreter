@@ -42,6 +42,13 @@ class ControllerTest {
     }
 
     @Test
+    void example3PrintsTwo() throws MyException {
+        PrgState state = runProgram(Examples.EX3);
+        assertTrue(state.getExeStack().isEmpty());
+        assertEquals(new IntValue(2), state.getOut().get(0));
+    }
+
+    @Test
     void oneStepOnEmptyStackThrows() {
         PrgState emptyState = PrgState.of(new NopStatement());
         try {

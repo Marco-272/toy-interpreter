@@ -1,55 +1,33 @@
 package interpreter.view;
 
-import interpreter.controller.Controller;
-import interpreter.exceptions.MyException;
-import interpreter.model.PrgState;
-import interpreter.model.adt.MyDictionary;
-import interpreter.model.adt.MyList;
-import interpreter.model.adt.MyStack;
-import interpreter.model.statement.IStatement;
-import interpreter.repository.IRepository;
-import interpreter.repository.Repository;
-
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 public class TextMenu {
-    public void show() {
-        Scanner scanner = new Scanner(System.in);
-        boolean done = false;
+    private final Map<String, Command> commands = new LinkedHashMap<>();
 
-        while (!done) {
-            System.out.println("\n=== TOY LANGUAGE MENU ===");
-            System.out.println("1. Run Example 1 (int v; v=2; print(v))");
-            System.out.println("2. Run Example 2 (int a; int b; a=2+3*5; b=a+1; print(b))");
-            System.out.println("3. Run Example 3 (bool a; int v; a=true; (if a then v=2 else v=3); print(v))");
-            System.out.println("0. Exit");
-            System.out.print("Select an option: ");
+    public void addCommand(Command c) {
+        commands.put(c.getKey(), c);
+    }
 
-            String option = scanner.nextLine();
-
-            switch (option) {
-                case "1" -> runProgram(Examples.EX1);
-                case "2" -> runProgram(Examples.EX2);
-                case "3" -> runProgram(Examples.EX3);
-                case "0" -> {
-                    System.out.println("Exiting...");
-                    done = true;
-                }
-                default -> System.out.println("Invalid option! Please try again.");
-            }
+    private void printMenu() {
+        for (Command c : commands.values()) {
+            System.out.printf("%4s: %s%n", c.getKey(), c.getDescription());
         }
     }
 
-    private void runProgram(IStatement program) {
-        try {
-            PrgState state = PrgState.of(program);
-            IRepository repo = new Repository(state,"log.txt");
-            Controller controller = new Controller(repo, true);
-
-            controller.allStep();
-            System.out.println("\nProgram executed successfully!");
-        } catch (MyException e) {
-            System.out.println("\n[EXECUTION ERROR] " + e.getMessage());
+    public void show() {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            printMenu();
+            System.out.print("Input the option: ");
+            Command c = commands.get(scanner.nextLine().strip());
+            if (c == null) {
+                System.out.println("Invalid option");
+                continue;
+            }
+            c.execute();
         }
     }
 }
