@@ -25,7 +25,7 @@ public record ReadFileStatement(IExp exp, String varName) implements IStatement 
         if(!symTable.lookup(varName).getType().equals((new IntType())))
             throw new StatementException("readFile: variable " + varName + " is not of type int");
 
-        if(!((exp.eval(state.getSymTable())) instanceof StringValue fileName))
+        if(!((exp.eval(state.getSymTable(),state.getHeap())) instanceof StringValue fileName))
             throw new StatementException("openRFile: " + exp + " is not a string");
 
         if(!fileTable.isDefined(fileName)) throw new StatementException("readFile: file + " + fileName + " is not open");

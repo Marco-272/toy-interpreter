@@ -13,7 +13,7 @@ import java.io.IOException;
 public record OpenRFileStatement(IExp exp) implements IStatement{
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        if(!((exp.eval(state.getSymTable())) instanceof StringValue fileName)) throw new StatementException("openRFile: " + exp + " is not a string");
+        if(!((exp.eval(state.getSymTable(),state.getHeap())) instanceof StringValue fileName)) throw new StatementException("openRFile: " + exp + " is not a string");
         var fileTable = state.getFileTable();
         if(fileTable.isDefined(fileName))
             throw new StatementException("openRFile: " + exp + " is already open");

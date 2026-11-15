@@ -16,7 +16,7 @@ public record AssignmentStatement(String id, IExp exp) implements IStatement {
             throw new StatementException("variable " + id + " was not declared");
         }
 
-        IValue val = exp.eval(symTable);
+        IValue val = exp.eval(symTable,state.getHeap());
         if (!val.getType().equals(symTable.lookup(id).getType())) {
             throw new StatementException("declared type of variable " + id + " and type of the assigned expression do not match");
         }

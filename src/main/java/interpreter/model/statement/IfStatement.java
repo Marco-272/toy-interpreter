@@ -11,7 +11,7 @@ import interpreter.model.value.IValue;
 public record IfStatement(IExp cond, IStatement thenS,IStatement elseS)implements IStatement {
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        IValue condVal = cond.eval(state.getSymTable());
+        IValue condVal = cond.eval(state.getSymTable(),state.getHeap());
         if (condVal instanceof BoolValue(boolean val)) {
             if (val) {
                 state.getExeStack().push(thenS);
