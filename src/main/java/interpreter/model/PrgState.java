@@ -12,17 +12,20 @@ public class PrgState {
     private IDictionary<String, IValue> symTable;
     private IList<IValue> out;
     private IDictionary<StringValue, BufferedReader> fileTable;
+    private IHeap heap;
     private final IStatement originalProgram;
 
     public PrgState(IStack<IStatement> exeStack,
                     IDictionary<String, IValue> symTable,
                     IList<IValue> out,
                     IDictionary<StringValue,BufferedReader> fileTable,
+                    IHeap heap,
                     IStatement program) {
         this.exeStack = exeStack;
         this.symTable = symTable;
         this.out = out;
         this.fileTable = fileTable;
+        this.heap = heap;
         this.originalProgram = program;
         this.exeStack.push(program);
     }
@@ -33,6 +36,7 @@ public class PrgState {
                 new MyDictionary<>(),
                 new MyList<>(),
                 new MyDictionary<>(),
+                new MyHeap(),
                 program
         );
     }
@@ -41,11 +45,14 @@ public class PrgState {
     public IDictionary<String, IValue> getSymTable() { return symTable; }
     public IList<IValue> getOut() { return out; }
     public IDictionary<StringValue,BufferedReader> getFileTable(){return fileTable;}
+    public IHeap getHeap(){return heap;}
+
 
     public void setExeStack(IStack<IStatement> newStack){ this.exeStack = newStack;}
     public void setSymTable(IDictionary<String,IValue> newSymTable){this.symTable = newSymTable;}
     public void setOut(IList<IValue> newOut){this.out = newOut;}
     public void setFileTable(IDictionary<StringValue,BufferedReader> newFileTable){this.fileTable = newFileTable;}
+    public void setHeap(IHeap newHeap){this.heap = newHeap;}
 
     @Override
     public String toString() {
@@ -62,6 +69,9 @@ public class PrgState {
         out.toList().forEach(v -> sb.append(v).append('\n'));
         sb.append("FileTable:\n");
         fileTable.toMap().keySet().forEach(f -> sb.append(f.val()).append('\n'));
+        sb.append("Heap:\n");
+        new java.util.TreeMap<>(heap.getContent()).forEach((addr, val) ->
+                sb.append(addr).append(" --> ").append(val).append('\n'));
         return sb.toString();
     }
 }
