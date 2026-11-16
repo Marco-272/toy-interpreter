@@ -3,7 +3,7 @@ package interpreter.model.statement;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.ValueExp;
-import interpreter.model.stmt.AssignmentStatement;
+import interpreter.model.statement.AssignmentStatement;
 import interpreter.model.type.IntType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;

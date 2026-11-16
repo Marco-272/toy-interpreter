@@ -2,7 +2,7 @@ package interpreter.view;
 
 import interpreter.model.exp.*;
 import interpreter.model.statement.*;
-import interpreter.model.stmt.AssignmentStatement;
+import interpreter.model.statement.AssignmentStatement;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
 
