@@ -5,6 +5,9 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.statement.IStatement;
 import interpreter.model.statement.NopStatement;
+import interpreter.model.type.IntType;
+import interpreter.model.type.RefType;
+import interpreter.model.value.RefValue;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
 import interpreter.model.value.IntValue;
@@ -13,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -76,6 +80,43 @@ class ControllerTest {
     void example5PrintsFive() throws MyException {
         PrgState s = runProgram(Examples.EX5);
         assertEquals(new IntValue(5), s.getOut().get(0));
+    }
+    @Test
+    void example6HeapAndSymTableAndOutMatch() throws MyException {
+        PrgState s = runProgram(Examples.EX6);
+        assertEquals(List.of(
+                new RefValue(1, new IntType()),
+                new RefValue(2, new RefType(new IntType()))
+        ), s.getOut().toList());
+        assertEquals(new IntValue(20), s.getHeap().get(1));
+        assertEquals(new RefValue(1, new IntType()), s.getHeap().get(2));
+    }
+
+    @Test
+    void example7PrintsTwentyAndTwentyFive() throws MyException {
+        PrgState s = runProgram(Examples.EX7);
+        assertEquals(List.of(new IntValue(20), new IntValue(25)), s.getOut().toList());
+    }
+
+    @Test
+    void example8PrintsTwentyAndThirtyFive() throws MyException {
+        PrgState s = runProgram(Examples.EX8);
+        assertEquals(List.of(new IntValue(20), new IntValue(35)), s.getOut().toList());
+        assertEquals(new IntValue(30), s.getHeap().get(1));
+    }
+
+    @Test
+    void example9PrintsTwentyWithSafeGarbageCollector() throws MyException {
+        PrgState s = runProgram(Examples.EX9);
+        assertEquals(List.of(new IntValue(20)), s.getOut().toList());
+    }
+
+    @Test
+    void example10WhileLoopPrintsCountdown() throws MyException {
+        PrgState s = runProgram(Examples.EX10);
+        assertEquals(List.of(
+                new IntValue(4), new IntValue(3), new IntValue(2), new IntValue(1), new IntValue(0)
+        ), s.getOut().toList());
     }
 
     @Test
