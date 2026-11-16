@@ -6,6 +6,7 @@ import interpreter.model.PrgState;
 import interpreter.model.statement.IStatement;
 import interpreter.repository.IRepository;
 
+
 public class Controller {
     private final IRepository repo;
     private final boolean displayFlag;
@@ -32,6 +33,10 @@ public class Controller {
 
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
+            prg.getHeap().setContent(GarbageCollector.unsafeGarbageCollector(
+                    GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
+                    prg.getHeap().getContent()));
+
             repo.logPrgStateExec();
             display(prg);
         }
