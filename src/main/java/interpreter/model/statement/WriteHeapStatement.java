@@ -7,9 +7,11 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
+import java.util.Optional;
+
 public record WriteHeapStatement(String varName, IExp exp) implements  IStatement{
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
         var heap = state.getHeap();
         if(!symTable.isDefined(varName))
@@ -29,7 +31,7 @@ public record WriteHeapStatement(String varName, IExp exp) implements  IStatemen
                     + ", expected " + ref.locationType());
 
         heap.update(address,val);
-        return state;
+        return Optional.empty();
     }
     @Override
     public String toString() {

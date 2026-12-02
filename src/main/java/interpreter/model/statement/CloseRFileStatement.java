@@ -9,10 +9,11 @@ import interpreter.model.value.StringValue;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.lang.management.BufferPoolMXBean;
+import java.util.Optional;
 
 public record CloseRFileStatement(IExp exp) implements  IStatement{
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         if(!(exp.eval(state.getSymTable(),state.getHeap()) instanceof StringValue fileName))
             throw new StatementException("closeRFile: " + exp + " is not a string");
@@ -28,7 +29,7 @@ public record CloseRFileStatement(IExp exp) implements  IStatement{
             throw new StatementException("closeRFile: error closing " + fileName + ": " + e.getMessage());
         }
         fileTable.remove(fileName);
-        return state;
+        return Optional.empty();
     }
 
     @Override

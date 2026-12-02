@@ -11,10 +11,11 @@ import interpreter.model.value.StringValue;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.lang.management.BufferPoolMXBean;
+import java.util.Optional;
 
 public record ReadFileStatement(IExp exp, String varName) implements IStatement {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         var symTable = state.getSymTable();
         var fileTable = state.getFileTable();
@@ -43,7 +44,7 @@ public record ReadFileStatement(IExp exp, String varName) implements IStatement 
         }catch (IOException e){
             throw new StatementException("readFile: I/O error reading " + fileName + ": " + e.getMessage());
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override

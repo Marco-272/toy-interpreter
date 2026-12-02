@@ -7,9 +7,11 @@ import interpreter.model.exp.IExp;
 import interpreter.model.statement.IStatement;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record AssignmentStatement(String id, IExp exp) implements IStatement {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
 
         if (!symTable.isDefined(id)) {
@@ -22,7 +24,7 @@ public record AssignmentStatement(String id, IExp exp) implements IStatement {
         }
 
         symTable.update(id, val);
-        return state;
+        return Optional.empty();
     }
 
     @Override
