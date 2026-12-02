@@ -120,15 +120,32 @@ class ControllerTest {
     }
 
     @Test
+    void twoProgramStatesHaveDistinctIds()throws MyException{
+        PrgState first = PrgState.of(new NopStatement());
+        PrgState second = PrgState.of(new NopStatement());
+
+        assertNotEquals(first.getId(),second.getId());
+    }
+
+    @Test
+    void isNotCompletedWorks()throws MyException{
+        PrgState p = PrgState.of(new NopStatement());
+
+        assertTrue(p.isNotCompleted());
+        p.oneStep();
+        assertFalse(p.isNotCompleted());
+    }
+
+    @Test
     void oneStepOnEmptyStackThrows() {
         PrgState emptyState = PrgState.of(new NopStatement());
         try {
-            emptyState.getExeStack().pop();
+            emptyState.oneStep();
         } catch (Exception ignored) {}
 
         var repo = new Repository(emptyState,dir.resolve("log.txt").toString());
         Controller ctrl = new Controller(repo, false);
-        assertThrows(StatementException.class, () -> ctrl.oneStep(emptyState));
+        assertThrows(StatementException.class, emptyState::oneStep);
     }
 
     @Test
