@@ -17,7 +17,7 @@ public class Main {
                 Examples.EX1, Examples.EX2, Examples.EX3,
                 Examples.EX4, Examples.EX5, Examples.EX6,
                 Examples.EX7, Examples.EX8, Examples.EX9,
-                Examples.EX10
+                Examples.EX10,Examples.EX11
         );
 
         TextMenu menu = new TextMenu();

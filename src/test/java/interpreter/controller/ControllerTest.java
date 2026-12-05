@@ -3,10 +3,13 @@ package interpreter.controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.statement.IStatement;
-import interpreter.model.statement.NopStatement;
+import interpreter.model.exp.ReadHeapExp;
+import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
+import interpreter.model.statement.*;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
+import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
@@ -24,7 +27,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState runProgram(IStatement program) throws MyException {
+    private PrgState runProgram(IStatement program) throws Exception {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state,dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -32,21 +35,21 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws Exception {
         PrgState state = runProgram(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws Exception {
         PrgState state = runProgram(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws Exception {
         PrgState state = runProgram(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
@@ -77,12 +80,12 @@ class ControllerTest {
     }
 
     @Test
-    void example5PrintsFive() throws MyException {
+    void example5PrintsFive() throws Exception {
         PrgState s = runProgram(Examples.EX5);
         assertEquals(new IntValue(5), s.getOut().get(0));
     }
     @Test
-    void example6HeapAndSymTableAndOutMatch() throws MyException {
+    void example6HeapAndSymTableAndOutMatch() throws Exception {
         PrgState s = runProgram(Examples.EX6);
         assertEquals(List.of(
                 new RefValue(1, new IntType()),
@@ -93,26 +96,26 @@ class ControllerTest {
     }
 
     @Test
-    void example7PrintsTwentyAndTwentyFive() throws MyException {
+    void example7PrintsTwentyAndTwentyFive() throws Exception {
         PrgState s = runProgram(Examples.EX7);
         assertEquals(List.of(new IntValue(20), new IntValue(25)), s.getOut().toList());
     }
 
     @Test
-    void example8PrintsTwentyAndThirtyFive() throws MyException {
+    void example8PrintsTwentyAndThirtyFive() throws Exception {
         PrgState s = runProgram(Examples.EX8);
         assertEquals(List.of(new IntValue(20), new IntValue(35)), s.getOut().toList());
         assertEquals(new IntValue(30), s.getHeap().get(1));
     }
 
     @Test
-    void example9PrintsTwentyWithSafeGarbageCollector() throws MyException {
+    void example9PrintsTwentyWithSafeGarbageCollector() throws Exception {
         PrgState s = runProgram(Examples.EX9);
         assertEquals(List.of(new IntValue(20)), s.getOut().toList());
     }
 
     @Test
-    void example10WhileLoopPrintsCountdown() throws MyException {
+    void example10WhileLoopPrintsCountdown() throws Exception {
         PrgState s = runProgram(Examples.EX10);
         assertEquals(List.of(
                 new IntValue(4), new IntValue(3), new IntValue(2), new IntValue(1), new IntValue(0)
@@ -157,5 +160,48 @@ class ControllerTest {
         int c = log.indexOf("Out:");
         int d = log.indexOf("FileTable:");
         assertTrue(0 <= a && a < b && b < c && c < d);
+    }
+
+    @Test
+    void removeCompletedPrgFiltersOutFinishedThreads() throws MyException {
+        PrgState running = PrgState.of(new NopStatement());
+        PrgState finished = PrgState.of(new NopStatement());
+        finished.oneStep();
+
+        var repo = new Repository(running, dir.resolve("log.txt").toString());
+        Controller ctrl = new Controller(repo, false);
+
+        List<PrgState> remaining = ctrl.removeCompletedPrg(List.of(running, finished));
+        assertEquals(List.of(running), remaining);
+    }
+
+    @Test
+    void example11ConcurrentForkExecutesCorrectly() throws Exception {
+        PrgState mainState = PrgState.of(Examples.EX11);
+        var repo = new Repository(mainState, dir.resolve("log.txt").toString());
+        new Controller(repo, false).allStep();
+
+        assertEquals(new IntValue(30), mainState.getHeap().get(1));
+        assertEquals(new IntValue(10), mainState.getSymTable().lookup("v"));
+        List<IValue> out = mainState.getOut().toList();
+        assertEquals(4, out.size());
+        assertTrue(out.containsAll(List.of(new IntValue(10), new IntValue(32), new IntValue(30))));
+    }
+
+    @Test
+    void garbageCollectorKeepsLocationReachableOnlyFromChildThread() throws Exception {
+        IStatement prg = new CompStatement(
+                new VarDeclStatement("v", new RefType(new IntType())),
+                new CompStatement(
+                        new NewStatement("v", new ValueExp(new IntValue(20))),
+                        new CompStatement(
+                                new ForkStatement(new PrintStatement(new ReadHeapExp(new VarExp("v")))),
+                                new AssignmentStatement("v", new ValueExp(new RefValue(0, new IntType())))
+                        )
+                )
+        );
+
+        PrgState mainState = runProgram(prg);
+        assertEquals(List.of(new IntValue(20)), mainState.getOut().toList());
     }
 }

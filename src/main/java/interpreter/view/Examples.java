@@ -174,6 +174,38 @@ public class Examples {
                     )
             )
     );
+
+    // Ex11: int v; Ref int a; v=10; new(a,22); fork(wH(a,30); v=32; print(v); print(rH(a))); print(v); print(rH(a))
+    public static final IStatement EX11 = new CompStatement(
+            new VarDeclStatement("v", new IntType()),
+            new CompStatement(
+                    new VarDeclStatement("a", new RefType(new IntType())),
+                    new CompStatement(
+                            new AssignmentStatement("v", new ValueExp(new IntValue(10))),
+                            new CompStatement(
+                                    new NewStatement("a", new ValueExp(new IntValue(22))),
+                                    new CompStatement(
+                                            new ForkStatement(
+                                                    new CompStatement(
+                                                            new WriteHeapStatement("a", new ValueExp(new IntValue(30))),
+                                                            new CompStatement(
+                                                                    new AssignmentStatement("v", new ValueExp(new IntValue(32))),
+                                                                    new CompStatement(
+                                                                            new PrintStatement(new VarExp("v")),
+                                                                            new PrintStatement(new ReadHeapExp(new VarExp("a")))
+                                                                    )
+                                                            )
+                                                    )
+                                            ),
+                                            new CompStatement(
+                                                    new PrintStatement(new VarExp("v")),
+                                                    new PrintStatement(new ReadHeapExp(new VarExp("a")))
+                                            )
+                                    )
+                            )
+                    )
+            )
+    );
 }
 
 

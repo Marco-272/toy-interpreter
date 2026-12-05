@@ -25,7 +25,7 @@ class WhileStatementTest {
     @TempDir
     Path dir;
 
-    private PrgState runProgram(IStatement program) throws MyException {
+    private PrgState runProgram(IStatement program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -40,7 +40,7 @@ class WhileStatementTest {
     }
 
     @Test
-    void whileRunsZeroTimesWhenConditionInitiallyFalse() throws MyException {
+    void whileRunsZeroTimesWhenConditionInitiallyFalse() throws MyException, InterruptedException {
         IStatement prg = new CompStatement(new VarDeclStatement("v", new IntType()),
                 new CompStatement(new AssignmentStatement("v", new ValueExp(new IntValue(0))),
                         new WhileStatement(
@@ -53,7 +53,7 @@ class WhileStatementTest {
     }
 
     @Test
-    void whileRunsOnce() throws MyException {
+    void whileRunsOnce() throws MyException, InterruptedException {
         IStatement prg = new CompStatement(new VarDeclStatement("v", new IntType()),
                 new CompStatement(new AssignmentStatement("v", new ValueExp(new IntValue(1))),
                         new WhileStatement(
@@ -66,7 +66,7 @@ class WhileStatementTest {
     }
 
     @Test
-    void whileRunsMultipleTimes() throws MyException {
+    void whileRunsMultipleTimes() throws MyException, InterruptedException {
         IStatement prg = new CompStatement(new VarDeclStatement("v", new IntType()),
                 new CompStatement(new AssignmentStatement("v", new ValueExp(new IntValue(3))),
                         new WhileStatement(
