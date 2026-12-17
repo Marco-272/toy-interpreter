@@ -31,7 +31,7 @@ public class MyStack<T> implements IStack<T>{
     }
 
     @Override
-    public List<T> toList() {
+    public synchronized List<T> toList() {
         return List.copyOf(stack);
     }
 }
