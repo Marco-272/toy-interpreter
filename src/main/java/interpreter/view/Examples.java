@@ -6,8 +6,15 @@ import interpreter.model.statement.AssignmentStatement;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
 
-public class Examples {
+import java.util.List;
 
+public class Examples {
+    public static List<IStatement> all() {
+        return List.of(
+                EX1, EX2, EX3, EX4, EX5, EX6, EX7,
+                EX8, EX9, EX10, EX11, EX12, EX13, EX14
+        );
+    }
     // Ex1: int v; v=2; print(v)
     public static final IStatement EX1 = new CompStatement(
             new VarDeclStatement("v", new IntType()),
