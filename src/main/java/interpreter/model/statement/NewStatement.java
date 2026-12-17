@@ -37,7 +37,7 @@ public record NewStatement(String varName, IExp exp) implements IStatement{
         IType typeVar = typeEnv.lookup(varName);
         IType typeExp = exp.typecheck(typeEnv);
 
-        if(!typeEnv.equals(new RefType(typeExp)))
+        if(!typeVar.equals(new RefType(typeExp)))
             throw new TypeCheckException("new: the variable has type " + typeVar
                     + ", the expression has type " + typeExp);
 

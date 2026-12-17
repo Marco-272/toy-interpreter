@@ -206,6 +206,39 @@ public class Examples {
                     )
             )
     );
+    // Ex12 (ill-typed): int v; v = true
+    public static final IStatement EX12 = new CompStatement(
+            new VarDeclStatement("v", new IntType()),
+            new AssignmentStatement("v", new ValueExp(new BoolValue(true)))
+    );
+
+    // Ex13 (ill-typed scope): bool c; c = true; (if c then int x else int x); print(x)
+    public static final IStatement EX13 = new CompStatement(
+            new VarDeclStatement("c", new BoolType()),
+            new CompStatement(
+                    new AssignmentStatement("c", new ValueExp(new BoolValue(true))),
+                    new CompStatement(
+                            new IfStatement(
+                                    new VarExp("c"),
+                                    new VarDeclStatement("x", new IntType()),
+                                    new VarDeclStatement("x", new IntType())
+                            ),
+                            new PrintStatement(new VarExp("x"))
+                    )
+            )
+    );
+
+    // Ex14 (ill-typed dead branch)0: int v; if (v < 1) then print(v) else print(true + 1)
+    public static final IStatement EX14 = new CompStatement(
+            new VarDeclStatement("v", new IntType()),
+            new IfStatement(
+                    new RelationalExp(RelOp.LT, new VarExp("v"), new ValueExp(new IntValue(1))),
+                    new PrintStatement(new VarExp("v")),
+                    new PrintStatement(new ArithExp(ArithOp.ADD,
+                            new ValueExp(new BoolValue(true)),
+                            new ValueExp(new IntValue(1))))
+            )
+    );
 }
 
 
