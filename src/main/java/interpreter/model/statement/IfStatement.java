@@ -38,4 +38,9 @@ public record IfStatement(IExp cond, IStatement thenS,IStatement elseS)implement
         elseS.typecheck(typeEnv.copy());
         return typeEnv;
     }
+
+    @Override
+    public String toString() {
+        return "if (" + cond + ") then (" + thenS + ") else (" + elseS + ")";
+    }
 }
