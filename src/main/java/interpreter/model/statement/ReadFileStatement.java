@@ -2,9 +2,13 @@ package interpreter.model.statement;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
+import interpreter.model.type.IType;
 import interpreter.model.type.IntType;
+import interpreter.model.type.StringType;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 
@@ -45,6 +49,20 @@ public record ReadFileStatement(IExp exp, String varName) implements IStatement 
             throw new StatementException("readFile: I/O error reading " + fileName + ": " + e.getMessage());
         }
         return Optional.empty();
+    }
+
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!exp.typecheck(typeEnv).equals(new StringType())) {
+            throw new TypeCheckException("readFile: file path expression is not a string");
+        }
+        if (!typeEnv.isDefined(varName)) {
+            throw new TypeCheckException("readFile: variable " + varName + " is not declared");
+        }
+        if (!typeEnv.lookup(varName).equals(new IntType())) {
+            throw new TypeCheckException("readFile: variable " + varName + " is not an integer");
+        }
+        return typeEnv;
     }
 
     @Override

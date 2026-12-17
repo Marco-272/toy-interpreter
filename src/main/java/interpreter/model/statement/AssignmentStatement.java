@@ -2,9 +2,12 @@ package interpreter.model.statement;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
 import interpreter.model.statement.IStatement;
+import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
 import java.util.Optional;
@@ -25,6 +28,20 @@ public record AssignmentStatement(String id, IExp exp) implements IStatement {
 
         symTable.update(id, val);
         return Optional.empty();
+    }
+
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if(!typeEnv.isDefined(id))
+            throw new TypeCheckException("variable " + id + " is not declared");
+
+        IType typeVar = typeEnv.lookup(id);
+        IType typeExp = exp.typecheck(typeEnv);
+        if(!typeVar.equals(typeExp)){
+            throw new TypeCheckException("assignment " + this + ": the variable has type "
+                    + typeVar + ", the expression has type " + typeExp);
+        }
+        return typeEnv;
     }
 
     @Override

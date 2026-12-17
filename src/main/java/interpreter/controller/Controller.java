@@ -42,8 +42,8 @@ public class Controller {
                 throw new MyException("unexpected error: " + e.getCause());
             }
         }
-        prgList.addAll(newPrgList); // the new threads
-        for (PrgState prg : prgList) repo.logPrgStateExec(prg); // after the step
+        prgList.addAll(newPrgList);
+        for (PrgState prg : prgList) repo.logPrgStateExec(prg);
         repo.setPrgList(prgList);
     }
 
@@ -53,12 +53,12 @@ public class Controller {
         try {
             List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
             while (!prgList.isEmpty()) {
-                collectGarbage(prgList); // section 2.7
+                collectGarbage(prgList);
                 oneStepForAllPrg(prgList);
                 prgList = removeCompletedPrg(repo.getPrgList());
             }
         } finally {
-            executor.shutdownNow(); // also after an error
+            executor.shutdownNow();
         }
     }
 
@@ -75,7 +75,7 @@ public class Controller {
 List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
         return inPrgList.stream()
                 .filter(PrgState::isNotCompleted)
-                .collect(Collectors.toList()); // a mutable list
+                .collect(Collectors.toList());
     }
 
 
