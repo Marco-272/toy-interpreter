@@ -24,7 +24,7 @@ public class SelectProgramController {
 
     @FXML
     private void initialize() {
-        programs.getItems().setAll(Examples.all());
+        programs.getItems().setAll(Examples.ALL);
         runButton.disableProperty().bind(
                 programs.getSelectionModel().selectedItemProperty().isNull());
         programs.setOnMouseClicked(e -> {

@@ -246,6 +246,18 @@ public class Examples {
                             new ValueExp(new IntValue(1))))
             )
     );
+
+    public static final List<IStatement> ALL = List.of(
+            EX1, EX2, EX3, EX4, EX5, EX6, EX7, EX8, EX9, EX10, EX11, EX12, EX13, EX14
+    );
+    private static IStatement seq(IStatement... stmts) {
+        IStatement res = stmts[stmts.length - 1];
+        for (int i = stmts.length - 2; i >= 0; i--) {
+            res = new CompStatement(stmts[i], res);
+        }
+        return res;
+    }
+
 }
 
 
